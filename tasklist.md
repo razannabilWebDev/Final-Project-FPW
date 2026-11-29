@@ -16,7 +16,7 @@
 - [x] Ubah tombol "Ubah" jadi popup modal reusable (`edit-user-modal`, form `user-edit-form`, diisi via JS) di halaman yang sama
 - [x] `users._form` diberi `$idPrefix` (create-/edit-) agar ID tidak bentrok; error validasi membuka modal sesuai form
 - [x] `UserManagementTest` 13/13; `composer test` 170/170 lulus (908 assertion); pint & `npm run build` sukses
-- [ ] Commit (hash menyusul)
+- [x] Commit `2df1fa7` — `feat(user): add inline edit-user modal on the same page`
 
 ## [2026-11-24 22:05] — Anggota 4 — Pengujian E2E via Chrome DevTools MCP
 
