@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build
 
 # ---------------------------------------------------------------------------
-# Stage 2 — Base runtime PHP 8.5 FPM + seluruh ekstensi Laravel 13
+# Stage 2 — Base runtime PHP 8.5 FPM + seluruh ekstensi Laravel 13.
 # ---------------------------------------------------------------------------
 FROM php:8.5-fpm-alpine AS php-base
 
