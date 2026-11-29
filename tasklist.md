@@ -10,6 +10,14 @@
 
 ---
 
+## [2026-11-29 10:26] — Anggota 1 — Modal Ubah Pengguna
+
+- [x] Catat 2 prompt sesi ini ke `prompt_history.md` (termasuk jawaban form pertanyaan)
+- [x] Ubah tombol "Ubah" jadi popup modal reusable (`edit-user-modal`, form `user-edit-form`, diisi via JS) di halaman yang sama
+- [x] `users._form` diberi `$idPrefix` (create-/edit-) agar ID tidak bentrok; error validasi membuka modal sesuai form
+- [x] `UserManagementTest` 13/13; `composer test` 170/170 lulus (908 assertion); pint & `npm run build` sukses
+- [ ] Commit (hash menyusul)
+
 ## [2026-11-24 22:05] — Anggota 4 — Pengujian E2E via Chrome DevTools MCP
 
 - [x] Catat prompt sesi ini ke `prompt_history.md` (termasuk jawaban form pertanyaan)

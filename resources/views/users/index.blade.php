@@ -3,6 +3,15 @@
 @section('title', 'Kelola Pengguna')
 
 @section('content')
+    @php
+        $editUserData = $users->map(fn ($item) => [
+            'id' => $item->id,
+            'name' => $item->name,
+            'email' => $item->email,
+            'role' => $item->role->value,
+        ])->values();
+    @endphp
+
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="text-xl font-bold tracking-tight text-[#142d70]">Daftar Pengguna</h2>
@@ -46,8 +55,9 @@
                 </td>
                 <td class="px-5 py-3.5">
                     <div class="flex items-center justify-end gap-2">
-                        @if (Route::has('users.edit'))
-                            <a href="{{ route('users.edit', $user) }}" class="rounded-lg border border-[#dfe3e8] px-3 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50">Ubah</a>
+                        @if (Route::has('users.update'))
+                            <button type="button" class="open-edit-user rounded-lg border border-[#dfe3e8] px-3 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50"
+                                data-id="{{ $user->id }}">Ubah</button>
                         @endif
                         @if ($user->is(auth()->user()))
                             <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-400" title="Akun sendiri">Akun Anda</span>
@@ -88,7 +98,7 @@
             icon="plus" size="md">
             <form id="user-create-form" method="POST" action="{{ route('users.store') }}">
                 @csrf
-                @include('users._form', ['roles' => $roles, 'user' => null])
+                @include('users._form', ['roles' => $roles, 'user' => null, 'idPrefix' => 'create-'])
             </form>
             <x-slot:footer>
                 <button type="button"
@@ -101,17 +111,69 @@
         </x-modal>
     @endif
 
+    {{-- Modal: Ubah Pengguna (satu modal reusable, diisi otomatis via JS) --}}
+    @if (Route::has('users.update'))
+        <x-modal id="edit-user-modal" title="Ubah Pengguna"
+            subtitle="Perbarui nama, email, role, atau kata sandi akun."
+            icon="pencil" size="md">
+            <form id="user-edit-form" method="POST" action="">
+                @csrf
+                @method('PUT')
+                <input type="hidden" id="edit-edit_id" name="_edit_id" value="{{ old('_edit_id') }}">
+                @include('users._form', [
+                    'roles' => $roles,
+                    'user' => (object) ['name' => '', 'email' => '', 'role' => null],
+                    'idPrefix' => 'edit-',
+                ])
+            </form>
+            <x-slot:footer>
+                <button type="button"
+                    class="modal-close rounded-lg border border-line-input bg-white px-4 py-2.5 text-xs font-bold text-[#374151]">Batal</button>
+                <button type="submit" form="user-edit-form"
+                    class="rounded-lg bg-brand px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-200 hover:bg-brand-hover">
+                    Simpan Perubahan
+                </button>
+            </x-slot:footer>
+        </x-modal>
+    @endif
+
     <script>
         (function () {
+            const createModal = document.getElementById('create-user-modal');
             const openCreate = document.getElementById('open-create-user');
-            const modal = document.getElementById('create-user-modal');
+            const editModal = document.getElementById('edit-user-modal');
+            const editForm = document.getElementById('user-edit-form');
+            const usersUrl = @json(route('users.index'));
+            const userData = @json($editUserData);
 
-            if (openCreate && modal) {
+            const fillEditForm = function (user) {
+                if (!editForm) return;
+                editForm.action = usersUrl + '/' + user.id;
+                editForm.querySelector('#edit-edit_id').value = user.id;
+                editForm.querySelector('#edit-name').value = user.name;
+                editForm.querySelector('#edit-email').value = user.email;
+                editForm.querySelector('#edit-role').value = user.role;
+                editForm.querySelector('#edit-password').value = '';
+                editForm.querySelector('#edit-password_confirmation').value = '';
+            };
+
+            if (openCreate && createModal) {
                 openCreate.addEventListener('click', function (event) {
                     event.preventDefault();
-                    modal.openModal();
+                    createModal.openModal();
                 });
             }
+
+            document.querySelectorAll('.open-edit-user').forEach(function (button) {
+                button.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    const id = Number(button.dataset.id);
+                    const user = userData.find(function (item) { return item.id === id; });
+                    if (!user) return;
+                    fillEditForm(user);
+                    if (editModal) editModal.openModal();
+                });
+            });
 
             document.addEventListener('keydown', function (event) {
                 if (event.key !== 'Escape') return;
@@ -120,9 +182,17 @@
                 });
             });
 
-            @if ($errors->any())
+            @if ($errors->any() && old('_edit_id'))
+                (function () {
+                    const id = Number('{{ old('_edit_id') }}');
+                    if (editForm) editForm.action = usersUrl + '/' + id;
+                    if (editModal) editModal.openModal();
+                })();
+            @endif
+
+            @if ($errors->any() && ! old('_edit_id'))
                 document.addEventListener('DOMContentLoaded', function () {
-                    if (modal) modal.openModal();
+                    if (createModal) createModal.openModal();
                 });
             @endif
         })();
