@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# Stage 1 — build aset frontend (Vite + Tailwind)
+# Stage 1 — build aset frontend Vite + Tailwind
 # ---------------------------------------------------------------------------
 FROM node:20-alpine AS node-build
 
@@ -17,11 +17,11 @@ RUN npm run build
 FROM php:8.3-cli-alpine AS php-deps
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
-        icu-dev libzip-dev libpng-dev oniguruma-dev \
+    icu-dev libzip-dev libpng-dev oniguruma-dev \
     && apk add --no-cache git unzip \
     && docker-php-ext-configure intl \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_mysql mbstring bcmath intl zip exif gd pcntl opcache \
+    pdo_mysql mbstring bcmath intl zip exif gd pcntl opcache \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apk del .build-deps
@@ -31,8 +31,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install \
-        --no-dev --no-scripts --no-interaction --prefer-dist \
-        --optimize-autoloader
+    --no-dev --no-scripts --no-interaction --prefer-dist \
+    --optimize-autoloader
 
 # ---------------------------------------------------------------------------
 # Stage final — PHP-FPM
@@ -40,12 +40,12 @@ RUN composer install \
 FROM php:8.3-fpm-alpine
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
-        icu-dev libzip-dev libpng-dev oniguruma-dev \
+    icu-dev libzip-dev libpng-dev oniguruma-dev \
     && apk add --no-cache git unzip nginx \
-        libicu libzip libpng libjpeg-turbo freetype oniguruma \
+    libicu libzip libpng libjpeg-turbo freetype oniguruma \
     && docker-php-ext-configure intl \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_mysql mbstring bcmath intl zip exif gd pcntl opcache \
+    pdo_mysql mbstring bcmath intl zip exif gd pcntl opcache \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apk del .build-deps
