@@ -1,35 +1,49 @@
 #!/bin/sh
 set -e
 
-echo "[entrypoint] Menunggu database siap..."
+echo "[entrypoint] Menunggu koneksi database MySQL siap..."
 
-# Tunggu koneksi MySQL (menggunakan variabel DB_HOST dari .env / compose).
 until php -r '
     $host = getenv("DB_HOST") ?: "db";
     $port = getenv("DB_PORT") ?: "3306";
-    $err  = @fsockopen($host, (int) $port, $errno, $errstr, 2);
-    exit($err ? 0 : 1);
+    $db   = getenv("DB_DATABASE") ?: "";
+    $user = getenv("DB_USERNAME") ?: "";
+    $pass = getenv("DB_PASSWORD") ?: "";
+    try {
+        new PDO("mysql:host={$host};port={$port};dbname={$db}", $user, $pass, [
+            PDO::ATTR_TIMEOUT => 2,
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ]);
+        exit(0);
+    } catch (Throwable $e) {
+        exit(1);
+    }
 ' 2>/dev/null; do
-    echo "[entrypoint] Database belum siap, mencoba lagi..."
+    echo "[entrypoint] Database belum siap menerima koneksi, mencoba lagi dalam 3 detik..."
     sleep 3
 done
 
-echo "[entrypoint] Database siap. Menjalankan migrasi..."
-
 cd /var/www/html
 
+echo "[entrypoint] Menjalankan migrasi database..."
 php artisan migrate --force --no-interaction
 
-# Pastikan symlink storage tersedia (idempoten).
+# Buat symlink public/storage -> storage/app/public
 php artisan storage:link --force >/dev/null 2>&1 || true
 
-# Cache konfigurasi untuk performa. Perubahan .env butuh container restart.
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan event:cache
+# Sinkronkan aset public (termasuk public/build Vite) ke shared volume Nginx
+if [ -d /var/www/public-assets ]; then
+    echo "[entrypoint] Menyinkronkan aset public ke volume Nginx..."
+    find /var/www/public-assets -mindepth 1 -delete
+    cp -a /var/www/html/public/. /var/www/public-assets/
+fi
 
-chown -R www-data:www-data storage bootstrap/cache public
+# Optimasi cache konfigurasi, route, view, dan event
+php artisan optimize
+
+# Pastikan permission folder writable aman
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 echo "[entrypoint] Selesai. Menjalankan: $*"
 

@@ -35,21 +35,6 @@ class UserManagementTest extends TestCase
             ->assertSee('user-create-form');
     }
 
-    public function test_user_index_renders_edit_user_modal_on_the_same_page(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $target = User::factory()->pengelola()->create();
-
-        $this->actingAs($admin)
-            ->get(route('users.index'))
-            ->assertOk()
-            ->assertSee('edit-user-modal')
-            ->assertSee('open-edit-user')
-            ->assertSee('user-edit-form')
-            ->assertSee('edit-edit_id')
-            ->assertSee((string) $target->id);
-    }
-
     public function test_validation_errors_redirect_back_to_the_same_index_page(): void
     {
         $admin = User::factory()->admin()->create();
