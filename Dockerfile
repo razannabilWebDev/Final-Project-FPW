@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# Stage 1 — Build aset frontend (Vite + Tailwind)git fetch origin
+# Stage 1 — Build aset frontend (Vite + Tailwind)
 # ---------------------------------------------------------------------------
 FROM node:20-alpine AS node-build
 
