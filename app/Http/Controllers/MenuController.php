@@ -107,8 +107,8 @@ class MenuController extends Controller
 
     public function setActive(Request $request, Menu $menu): RedirectResponse
     {
-        // Nilai `is_active` form adalah status saat ini; service membaliknya.
-        $isActive = ! $request->boolean('is_active');
+        // Form mengirim status target (1 = aktifkan, 0 = nonaktifkan).
+        $isActive = $request->boolean('is_active');
         $this->menus->setActive($menu, $isActive);
 
         $message = $isActive

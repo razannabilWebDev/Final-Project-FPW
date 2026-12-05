@@ -175,13 +175,15 @@ class MenuManagementTest extends TestCase
         $menu = Menu::factory()->create();
 
         $this->actingAs($admin)
-            ->patch(route('menus.status', $menu), ['is_active' => 1])
-            ->assertRedirect(route('menus.index'));
+            ->patch(route('menus.status', $menu), ['is_active' => 0])
+            ->assertRedirect(route('menus.index'))
+            ->assertSessionHas('success', 'Menu berhasil dinonaktifkan.');
         $this->assertFalse($menu->fresh()->is_active);
 
         $this->actingAs($admin)
-            ->patch(route('menus.status', $menu), ['is_active' => 0])
-            ->assertRedirect(route('menus.index'));
+            ->patch(route('menus.status', $menu), ['is_active' => 1])
+            ->assertRedirect(route('menus.index'))
+            ->assertSessionHas('success', 'Menu berhasil diaktifkan.');
         $this->assertTrue($menu->fresh()->is_active);
     }
 
