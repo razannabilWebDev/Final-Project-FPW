@@ -12,6 +12,31 @@ Log prompt yang dikirim ke AI coding agent (OpenCode) selama mengerjakan proyek 
 
 ---
 
+## [2026-12-05 12:19 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  kerjakan
+  ```
+- **Hasil:** Selesai. `resources/views/menus/index.blade.php` tombol status card menu kini dinamis: menu aktif → ikon `trash` merah, menu nonaktif → ikon `check` hijau (`text-[#16a34a]`, `hover:bg-success-soft`), mengikuti pola halaman ingredients. JS modal & backend tidak diubah. Verifikasi: `MenuManagementTest` 20/20 lulus (115 assertions), Pint passed. Belum di-commit.
+
+## [2026-12-05 12:18 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  saat menu dinonaktifkan logo hapus di card menu tidak berubah sehingga saat aplikasi ingin diaktifkan kembali malah kita harus menekan tombol dengan logo hapus/tempat sampah
+  ```
+- **Hasil:** Dianalisis dalam Plan mode. Akar masalah: `resources/views/menus/index.blade.php` baris 129–136 selalu merender ikon `trash` + warna merah, walaupun tombol tersebut adalah toggle aktif/nonaktif (bukan hapus permanen). Rencana: samakan pola `ingredients/index.blade.php` — menu nonaktif memakai ikon `check` hijau; backend tidak diubah.
+
+## [2026-11-30 07:08 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  ada bug saat ingin menonaktifkan menu
+  ```
+- **Jawaban via form pertanyaan:** (1) Opsi A — form mengirim status target, controller langsung memakainya; (2) bug ini **dicatat** ke prompt history (berbeda dari prompt tunnel sebelumnya yang tidak dicatat).
+- **Hasil:** Selesai. Bug: `MenuController::setActive()` membalik nilai `is_active` (`! $request->boolean(...)`) padahal JS di `resources/views/menus/index.blade.php` sudah mengirim status target, sehingga klik "Nonaktifkan" malah mengaktifkan menu. Perbaikan: hilangkan negasi di controller + komentar diperjelas; `MenuManagementTest` disesuaikan kirim `0` = nonaktif, `1` = aktif, ditambah assertion flash message. Verifikasi browser: klik nonaktif → "Menu berhasil dinonaktifkan", badge Nonaktif, tombol jadi "Aktifkan", statistik 5/1; klik aktifkan → balik ke 6/0. Test 169/169 lulus (904 assertions), Pint passed.
+
 ## [2026-11-25 12:00 WIB] — Anggota 4
 - **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
 - **Prompt:**

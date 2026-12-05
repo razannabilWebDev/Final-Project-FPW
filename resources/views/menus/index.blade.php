@@ -127,12 +127,12 @@
                                         <x-icon name="pencil" :size="15" />
                                     </button>
                                     <button type="button"
-                                            class="open-status flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-input bg-white text-danger transition hover:border-danger hover:bg-danger-soft"
+                                            class="open-status flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-input bg-white transition {{ $cardMenu->is_active ? 'text-danger hover:border-danger hover:bg-danger-soft' : 'text-[#16a34a] hover:border-[#16a34a] hover:bg-success-soft' }}"
                                             data-id="{{ $cardMenu->id }}"
                                             data-name="{{ $cardMenu->name }}"
                                             data-active="{{ $cardMenu->is_active ? '1' : '0' }}"
                                             aria-label="{{ $cardMenu->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $cardMenu->name }}">
-                                        <x-icon name="trash" :size="15" />
+                                        <x-icon :name="$cardMenu->is_active ? 'trash' : 'check'" :size="15" />
                                     </button>
                                 @endcan
                             </div>

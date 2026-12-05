@@ -10,6 +10,14 @@
 
 ---
 
+## [2026-12-05 12:19] — Anggota 4 — Perbaikan ikon tombol status card menu
+
+- [x] Catat prompt & hasil ke `prompt_history.md`
+- [x] `resources/views/menus/index.blade.php`: tombol status dinamis — aktif → `trash` merah, nonaktif → `check` hijau (samakan dengan halaman ingredients)
+- [x] `MenuManagementTest` 20/20 lulus (115 assertions); Pint passed
+- [ ] Commit perubahan (user yang biasa commit/push)
+- [ ] Verifikasi visual via browser: menu nonaktif tampil centang hijau, klik → modal "Ya, aktifkan"
+
 ## [2026-11-24 22:05] — Anggota 4 — Pengujian E2E via Chrome DevTools MCP
 
 - [x] Catat prompt sesi ini ke `prompt_history.md` (termasuk jawaban form pertanyaan)
