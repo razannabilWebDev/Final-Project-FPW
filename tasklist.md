@@ -10,6 +10,40 @@
 
 ---
 
+## [2026-12-07 13:17] — Anggota 4 — Laporan masih kosong di semua filter (diagnosa lanjutan)
+
+- [x] Catat prompt & hasil ke `prompt_history.md`
+- [x] Selidiki render produksi via curl + Chrome DevTools: HTML & KPI benar, tapi batang grafik `height: 0px`
+- [x] Akar masalah ketemu: parent flex pada grafik tidak punya tinggi eksplisit → `height: X%` batang jadi 0
+- [x] Perbaiki `profit.blade.php`: tambah `h-full` pada parent batang (grafik pendapatan & tren)
+- [x] Verifikasi via Chrome DevTools screenshot: grafik pendapatan/pengeluaran & tren laba bersih tampil; console bersih
+- [x] `ProfitReportTest` 9/9, full suite 171/171, Pint passed
+
+## [2026-12-07 13:04] — Anggota 4 — Perbaikan laporan keuntungan kosong (periode & tren)
+
+- [x] Catat prompt & hasil ke `prompt_history.md`
+- [x] `ProfitReportService::dailyTrend()`: pakai rentang data aktual (MAX completed_at / expense_date) agar tren tidak kosong saat data lama
+- [x] `ProfitReportController::period()`: fallback ke periode terakhir berserta data bila tab Harian/Bulanan kosong + label informatif
+- [x] `SalesAndExpenseSeeder`: sinkronkan tanggal dummy ke periode berjalan (seeder dijalankan; data MySQL kini 1–6 Des 2026)
+- [x] Tambah test regresi di `ProfitReportTest` (data lama tampil di "Seluruh periode"; fallback periode kosong)
+- [x] Perbaiki bug label di `profit.blade.php`: loop `@foreach as $key => $label` menimpa `$label` dari controller (selalu tampil "Tahunan") → ganti `$periodKey => $periodLabel`
+- [x] Perbaiki filter `expense_date` di service: `whereBetween` → `whereDate` range (kompatibel SQLite/MySQL; bug biaya 0 di test)
+- [x] `php artisan test --filter=ProfitReportTest`: 9/9 lulus (37 assertions); Pint passed
+- [x] Full suite `php artisan test`: 171/171 lulus (912 assertions) — tidak ada regresi modul lain
+- [ ] Commit (jika diperlukan; user yang biasa commit/push)
+
+## [2026-12-07 09:08] — Anggota 1 — Handout demo ujian & instalasi MCP Word
+
+- [x] Catat prompt ke `prompt_history.md`
+- [x] Instal Python 3.12.10 (winget) + uv/uvx 0.13.13
+- [x] Daftarkan MCP `word` (`uvx word-mcp-live`) di `~/.config/opencode/opencode.json`
+- [x] Verifikasi 120 tool `word_*` aktif (baca `docs/panduan-tim.docx` sukses)
+- [x] Buat handout Word `docs/handout-demo-ujian-lengkap.docx` (39 paragraf, 2 tabel)
+- [x] Live editing ke Word terbuka: tambah daftar nama Anggota 1–4 + jobdesk & atribusi penyusun; simpan (09:15:31 WIB)
+- [x] Live editing: header/footer + nomor halaman + cover halaman baru (nama tim & tanggal); simpan (09:19:07 WIB)
+- [ ] Hapus 2 file perantara `.docx` setelah lock MCP dilepas (tidak mengganggu file akhir)
+- [ ] Commit (jika diperlukan; file di `docs/` dan config global di luar repo)
+
 ## [2026-12-05 12:19] — Anggota 4 — Perbaikan ikon tombol status card menu
 
 - [x] Catat prompt & hasil ke `prompt_history.md`
