@@ -12,6 +12,85 @@ Log prompt yang dikirim ke AI coding agent (OpenCode) selama mengerjakan proyek 
 
 ---
 
+## [2026-12-07 13:20 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  coba sekalian tes menggunakan chrome dev tools agar dapat melihat tampilan langsung
+  ```
+  (meminta verifikasi visual langsung via Chrome DevTools)
+- **Hasil:** Selesai. Chrome DevTools membuktikan HTML & KPI benar, tetapi batang grafik punya computed `height: 0px`: parent `flex flex-1` tidak punya tinggi eksplisit sehingga `height: X%` pada batang tidak bermakna. Perbaikan: tambah `h-full` pada parent batang di `resources/views/reports/profit.blade.php` (grafik Pendapatan vs Pengeluaran & Tren Laba Bersih). Screenshot ulang via Chrome DevTools menunjukkan kedua grafik kini tampil normal, console bersih. `ProfitReportTest` 9/9, full suite 171/171, Pint passed.
+
+## [2026-12-07 13:17 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  kosong semua filter apapun itu, sudah
+  ```
+  (menjawab pertanyaan diagnosa: semua filter tetap kosong meski browser sudah di-refresh)
+- **Hasil:** Sedang diselidiki. Data & service produksi terbukti benar (revenue 874.000, tren 6 titik, 171 test lolos), sehingga diduga masalah di render/view/cache produksi.
+
+## [2026-12-07 13:12 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  kenapa pendapatan + penjualan dan tren laba bersih masih kosong
+  ```
+- **Hasil:** Diagnosa (Plan mode): data MySQL & service sudah benar, tren 6 titik, Vite/CSS jalan, log tanpa error laporan. Dugaan sementara: filter tanggal manual lama / cache view produksi.
+
+## [2026-12-07 13:04 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  saya anggota 4, jalankan perbaikan
+  ```
+  (melanjutkan sesi diagnosa laporan keuntungan; menyetujui rencana perbaikan yang diusulkan)
+- **Hasil:** Sedang dikerjakan. Perbaikan modul Anggota 4: `dailyTrend()` memakai rentang data aktual (bukan `now()-29 hari`), `period()` fallback periode dengan data + label jelas, sinkronisasi tanggal seeder dengan periode berjalan, test regresi `ProfitReportTest`.
+
+## [2026-12-07 12:55 WIB] — Anggota 4
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  kenapa pendapatan dan pengeluaran dan tren laba bersih pada laporan keuntungan kosong dan tidak ada grafiknya
+  ```
+- **Hasil:** Diagnosa selesai (mode Plan). Penyebab: tanggal data seeder (10–22 Nov 2026) tidak cocok dengan periode filter berjalan (Des 2026) → `summarize`/`dailyTrend` mengembalikan 0 & empty-state. Kode perhitungan terbukti benar (query manual: revenue 874.000, expenses 2.345.000, netProfit -1.491.150; 7 test ProfitReportTest lolos). CSS build valid. Rencana perbaikan disetujui user.
+
+## [2026-12-07 09:17 WIB] — Anggota 1
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  boleh
+  ```
+  (menyetujui usulan menambahkan header/footer nama aplikasi + nomor halaman dan cover nama tim lewat live editing)
+- **Hasil:** Selesai. Live editing lanjutan ke dokumen terbuka: (1) header "SmartFood Home - Handout Demo Ujian" (kiri), footer "Disusun oleh Tim SmartFood Home (Anggota 1-4)" (tengah) + nomor halaman kanan bertuliskan "Halaman X dari Y"; (2) cover halaman baru berisi "SMARTFOOD HOME", "HANDOUT DEMO UJIAN", subjudul, daftar Tim Penyusun Anggota 1–4, tanggal 7 Desember 2026, dengan judul 22pt tebal tengah dan page break sebelum isi. Perbaikan urutan cover sempat dilakukan karena tool `word_live_insert_paragraphs` dengan position=before membalik urutan array — diperbaiki dengan kirim array terbalik + pindahkan paragraf pembuka. Terverifikasi via `word_live_get_text` (paragraf 1–15 rapi), `word_live_get_info` (6 halaman, 105 paragraf, 2 tabel), dan `word_live_save` (timestamp 09:19:07 WIB, 41.385 byte).
+
+## [2026-12-07 09:14 WIB] — Anggota 1
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  yang terbuka adalah ujian lengkap, gas tambahkan nama anggota
+  ```
+  (melanjutkan Opsi C: live editing ke Word yang sedang terbuka, dokumen `handout-demo-ujian-lengkap.docx`, menambahkan nama anggota)
+- **Hasil:** Selesai. Live editing via tool `word_live_*` ke dokumen yang sedang terbuka (`docs/handout-demo-ujian-lengkap.docx`): menyisipkan 6 paragraf setelah bagian "Petunjuk singkat" — "Tim Penyusun / Pembagian Tugas (TASK_INSTRUCTIONS §2):" + daftar Anggota 1–4 beserta jobdesk + "Handout ini disusun oleh Anggota 1." Perbaikan lanjutan: `word_live_replace_text` memisahkan baris yang menyatu dengan paragraf "0. Persiapan", `word_live_delete_text` menghapus paragraf kosong (char 528–529). Terverifikasi via `word_live_get_text`: urutan paragraf 1–13 rapi. `word_live_save` sukses; timestamp file berubah 09:15:31 WIB, ukuran 33.298 byte. Perubahan muncul langsung di jendela Word dan bisa Ctrl+Z per aksi.
+
+## [2026-12-07 09:08 WIB] — Anggota 1
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  mau
+  ```
+  (menyetujui usulan membuat dokumen Word handout berisi alur demo ujian + penjelasan penjualan manual + tech stack)
+- **Hasil:** Selesai. Handout Word dibuat via MCP `word`: `docs/handout-demo-ujian-lengkap.docx` (42 KB, 39 paragraf, 2 tabel, 1430 kata). Isi: persiapan demo, alur per 4 anggota sesuai TASK_INSTRUCTIONS §2–§3, urutan demo gabungan §8, Lampiran A (penjualan manual & HPP tidak tersedia), Lampiran B (tech stack PRD §9.1 + versi aktual), Lampiran C (catatan keputusan tim & jawaban penguji). Verifikasi: `get_document_info` + `get_document_outline` sukses. Dua file perantara (`handout-demo-ujian.docx`, `handout-lampiran.docx`) tidak bisa dihapus karena masih dipegang proses MCP; file akhir sudah mandiri.
+
+## [2026-12-07 08:58 WIB] — Anggota 1
+- **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
+- **Prompt:**
+  ```text
+  1
+  ```
+  (memilih opsi 1 dari rencana instalasi MCP `word-mcp-live`: langsung install Python/uv + edit `opencode.json` + verifikasi)
+- **Hasil:** Selesai. Install Python 3.12.10 via winget + `uv`/`uvx` 0.13.13 via script astral.sh. Mendaftarkan server MCP `word` di `C:\Users\Vivobook\.config\opencode\opencode.json` dengan `uvx word-mcp-live` (env `MCP_AUTHOR=Anggota 1`, inisial `A1`). JSON tervalidasi; 120 tool `word_*` aktif setelah reload tool catalog. Verifikasi: `word.get_document_info` berhasil membaca `docs/panduan-tim.docx` (74 paragraf, 6 tabel, 992 kata). Tidak ada file repo aplikasi yang diubah.
+
 ## [2026-12-05 12:19 WIB] — Anggota 4
 - **Model AI:** Hy4 flash Free (`opencode/hy4-flash-free`) via OpenCode
 - **Prompt:**

@@ -9,6 +9,7 @@ use App\Models\ExpenseCategory;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\User;
+use App\Services\ProfitReportService;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -145,6 +146,76 @@ class ProfitReportTest extends TestCase
             ->assertOk()
             ->assertSee('Belum ada penjualan')
             ->assertViewHas('netProfit', 0.0);
+    }
+
+    public function test_old_data_still_appears_in_trend_and_all_period_summary(): void
+    {
+        $this->actingUser();
+
+        Expense::query()->delete();
+        $oldDate = now()->subDays(40);
+        $sale = Sale::create([
+            'transaction_code' => 'TRX-OLD-TEST',
+            'type' => 'menu',
+            'status' => SaleStatus::Completed,
+            'payment_method' => PaymentMethod::Cash,
+            'total' => 100000,
+            'completed_at' => $oldDate,
+        ]);
+        SaleItem::create([
+            'sale_id' => $sale->id,
+            'menu_name_snapshot' => 'Nasi Ayam',
+            'quantity' => 1,
+            'unit_price_snapshot' => 100000,
+            'hpp_snapshot' => 30000,
+            'subtotal' => 100000,
+        ]);
+        Expense::create([
+            'expense_category_id' => ExpenseCategory::first()->id,
+            'expense_date' => $oldDate,
+            'amount' => 50000,
+            'created_by' => null,
+        ]);
+
+        $this->get(route('reports.profit'))
+            ->assertOk()
+            ->assertViewHas('revenue', 100000.0)
+            ->assertViewHas('expenses', 50000.0);
+
+        $service = app(ProfitReportService::class);
+        $this->assertCount(1, $service->dailyTrend(null, null));
+    }
+
+    public function test_empty_current_month_falls_back_to_latest_data_period(): void
+    {
+        $this->actingUser();
+
+        // Hapus data "hari ini" dari setUp, lalu isi dengan data 40 hari lalu.
+        Expense::query()->delete();
+        $oldDate = now()->subDays(40);
+
+        $sale = Sale::create([
+            'transaction_code' => 'TRX-FALLBACK-TEST',
+            'type' => 'manual',
+            'status' => SaleStatus::Completed,
+            'payment_method' => PaymentMethod::Cash,
+            'total' => 75000,
+            'completed_at' => $oldDate,
+        ]);
+
+        Expense::create([
+            'expense_category_id' => ExpenseCategory::first()->id,
+            'expense_date' => $oldDate,
+            'amount' => 25000,
+            'created_by' => null,
+        ]);
+
+        $response = $this->get(route('reports.profit', ['period' => 'bulanan']));
+
+        $response->assertOk()
+            ->assertViewHas('revenue', 75000.0)
+            ->assertViewHas('expenses', 25000.0)
+            ->assertSee('data terakhir');
     }
 
     public function test_admin_can_export_excel_and_pdf(): void

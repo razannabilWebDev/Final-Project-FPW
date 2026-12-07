@@ -23,7 +23,9 @@ class ProfitReportService
 
         if ($start !== null && $end !== null) {
             $salesQuery->whereBetween('completed_at', [$start, $end]);
-            $expensesQuery->whereBetween('expense_date', [$start->toDateString(), $end->toDateString()]);
+            $expensesQuery
+                ->whereDate('expense_date', '>=', $start->toDateString())
+                ->whereDate('expense_date', '<=', $end->toDateString());
         }
 
         $sales = $salesQuery->with('items')->get();
@@ -64,16 +66,42 @@ class ProfitReportService
     }
 
     /**
+     * Apakah ada penjualan selesai atau biaya pada rentang tertentu?
+     */
+    public function hasData(Carbon $start, Carbon $end): bool
+    {
+        $hasSale = Sale::query()
+            ->where('status', 'completed')
+            ->whereBetween('completed_at', [$start, $end])
+            ->exists();
+
+        if ($hasSale) {
+            return true;
+        }
+
+        return Expense::query()
+            ->whereDate('expense_date', '>=', $start->toDateString())
+            ->whereDate('expense_date', '<=', $end->toDateString())
+            ->exists();
+    }
+
+    /**
      * Ringkasan per hari untuk grafik tren.
+     *
+     * Tanpa filter tanggal, grafik memakai rentang data yang benar-benar ada
+     * (bukan "30 hari terakhir" yang bisa kosong saat data dummy dibuat
+     * pada bulan sebelumnya).
      *
      * @return Collection<int, object>
      */
     public function dailyTrend(?Carbon $start, ?Carbon $end): Collection
     {
-        // Tanpa filter tanggal, tampilkan tren 30 hari terakhir agar grafik
-        // tidak kosong pada periode "Seluruh periode".
-        $start ??= now()->subDays(29)->startOfDay();
-        $end ??= now()->endOfDay();
+        if ($start === null || $end === null) {
+            [$dataStart, $dataEnd] = $this->dataRange();
+
+            $start ??= $dataStart ?? now()->subDays(29)->startOfDay();
+            $end ??= $dataEnd ?? now()->endOfDay();
+        }
 
         $sales = Sale::query()
             ->where('status', 'completed')
@@ -82,7 +110,8 @@ class ProfitReportService
             ->get();
 
         $expenses = Expense::query()
-            ->whereBetween('expense_date', [$start->toDateString(), $end->toDateString()])
+            ->whereDate('expense_date', '>=', $start->toDateString())
+            ->whereDate('expense_date', '<=', $end->toDateString())
             ->get(['expense_date', 'amount']);
 
         $rows = [];
@@ -141,6 +170,36 @@ class ProfitReportService
     }
 
     /**
+     * Rentang tanggal data yang benar-benar tersedia (penjualan selesai +
+     * biaya operasional). Dipakai sebagai fallback saat filter kosong agar
+     * grafik tetap menampilkan data historis.
+     *
+     * @return array{0: Carbon|null, 1: Carbon|null}
+     */
+    public function dataRange(): array
+    {
+        $saleStart = Sale::query()->where('status', 'completed')->min('completed_at');
+        $saleEnd = Sale::query()->where('status', 'completed')->max('completed_at');
+        $expenseStart = Expense::query()->min('expense_date');
+        $expenseEnd = Expense::query()->max('expense_date');
+
+        $starts = array_filter([$saleStart, $expenseStart]);
+        $ends = array_filter([$saleEnd, $expenseEnd]);
+
+        if ($starts === [] || $ends === []) {
+            return [null, null];
+        }
+
+        $min = min($starts);
+        $max = max($ends);
+
+        return [
+            Carbon::parse($min)->startOfDay(),
+            Carbon::parse($max)->endOfDay(),
+        ];
+    }
+
+    /**
      * Menu terlaris pada periode (hanya penjualan berbasis menu).
      *
      * @return Collection<int, object>
@@ -179,7 +238,9 @@ class ProfitReportService
 
         if ($start !== null && $end !== null) {
             $salesQuery->whereBetween('completed_at', [$start, $end]);
-            $expensesQuery->whereBetween('expense_date', [$start->toDateString(), $end->toDateString()]);
+            $expensesQuery
+                ->whereDate('expense_date', '>=', $start->toDateString())
+                ->whereDate('expense_date', '<=', $end->toDateString());
         }
 
         return [

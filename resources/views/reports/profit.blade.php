@@ -30,10 +30,10 @@
     {{-- Filter periode: tabs + date range --}}
     <div class="mb-5 flex flex-wrap items-center gap-3">
         <div class="flex flex-wrap items-center gap-2">
-            @foreach (['harian' => 'Harian', 'bulanan' => 'Bulanan', 'tahunan' => 'Tahunan'] as $key => $label)
-                <a href="{{ route('reports.profit', ['period' => $key]) }}"
-                   class="rounded-lg px-3 py-1.5 text-xs font-bold transition {{ $period === $key ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                    {{ $label }}
+            @foreach (['harian' => 'Harian', 'bulanan' => 'Bulanan', 'tahunan' => 'Tahunan'] as $periodKey => $periodLabel)
+                <a href="{{ route('reports.profit', ['period' => $periodKey]) }}"
+                   class="rounded-lg px-3 py-1.5 text-xs font-bold transition {{ $period === $periodKey ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    {{ $periodLabel }}
                 </a>
             @endforeach
             @if ($period || request('from') || request('to'))
@@ -66,7 +66,7 @@
             <p class="mt-0.5 text-[11px] text-slate-500">{{ $label }}</p>
             <div class="mt-5 flex h-52 items-end gap-3 border-b border-line pb-2">
                 @php $max = max($revenue, $expenses, 1); @endphp
-                <div class="flex flex-1 items-end justify-center gap-2">
+                <div class="flex h-full flex-1 items-end justify-center gap-2">
                     <div class="w-10 rounded-t bg-brand transition-all" style="height: {{ round($revenue / $max * 100) }}%" title="Pendapatan {{ $rupiah($revenue) }}"></div>
                     <div class="w-10 rounded-t bg-chart-orange transition-all" style="height: {{ round($expenses / $max * 100) }}%" title="Pengeluaran {{ $rupiah($expenses) }}"></div>
                 </div>
@@ -89,7 +89,7 @@
                             $height = max(4, round(abs($amount) / $maxTrend * 100));
                             $color = $amount < 0 ? 'bg-[#ef4444]' : 'bg-brand';
                         @endphp
-                        <div class="flex flex-1 flex-col items-center justify-end gap-1">
+                        <div class="flex h-full flex-1 flex-col items-center justify-end gap-1">
                             <div class="w-full max-w-8 rounded-t {{ $color }}" style="height: {{ $height }}%" title="{{ $row->day }}: {{ $rupiah($amount) }}"></div>
                             <span class="text-[9px] text-slate-400">{{ \Carbon\Carbon::parse($row->day)->translatedFormat('d M') }}</span>
                         </div>

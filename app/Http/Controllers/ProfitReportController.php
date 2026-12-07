@@ -71,11 +71,27 @@ class ProfitReportController extends Controller
             return [$start, $end, $start->translatedFormat('d M Y').' – '.$end->translatedFormat('d M Y')];
         }
 
-        return match ($request->string('period')->toString()) {
+        [$start, $end, $label] = match ($request->string('period')->toString()) {
             'harian' => [now()->startOfDay(), now()->endOfDay(), now()->translatedFormat('d F Y')],
             'bulanan' => [now()->startOfMonth(), now()->endOfMonth(), now()->translatedFormat('F Y')],
             'tahunan' => [now()->startOfYear(), now()->endOfYear(), now()->translatedFormat('Y')],
             default => [null, null, 'Seluruh periode'],
         };
+
+        // Jika periode berjalan tidak memuat data sama sekali, tampilkan
+        // rentang data terakhir daripada angka 0 yang menyesatkan.
+        if ($start !== null && ! $this->reports->hasData($start, $end)) {
+            [$dataStart, $dataEnd] = $this->reports->dataRange();
+
+            if ($dataStart !== null && $dataEnd !== null) {
+                return [
+                    $dataStart,
+                    $dataEnd,
+                    $dataStart->translatedFormat('d M Y').' – '.$dataEnd->translatedFormat('d M Y').' (data terakhir)',
+                ];
+            }
+        }
+
+        return [$start, $end, $label];
     }
 }

@@ -28,13 +28,15 @@ class SalesAndExpenseSeeder extends Seeder
 
     private function seedMenuSales(): void
     {
+        // Tanggal relatif terhadap hari ini agar data dummy selalu masuk
+        // ke periode "Bulanan"/"Harian" yang sedang dibuka pengguna.
         $sales = [
-            ['code' => 'TRX-20261104-0001', 'days_ago' => 14, 'payment' => 'cash', 'items' => [['Nasi Ayam Geprek', 3], ['Ayam Kecap', 2]]],
-            ['code' => 'TRX-20261105-0002', 'days_ago' => 13, 'payment' => 'transfer', 'items' => [['Ayam Bakar Madu', 2]]],
-            ['code' => 'TRX-20261106-0003', 'days_ago' => 12, 'payment' => 'qris', 'items' => [['Soto Ayam Kampung', 4], ['Nasi Goreng Spesial', 2]]],
-            ['code' => 'TRX-20261107-0004', 'days_ago' => 11, 'payment' => 'cash', 'items' => [['Rendang Ayam', 3]]],
-            ['code' => 'TRX-20261108-0005', 'days_ago' => 10, 'payment' => 'cash', 'items' => [['Ayam Kecap', 5], ['Nasi Ayam Geprek', 2]]],
-            ['code' => 'TRX-20261109-0006', 'days_ago' => 9, 'payment' => 'transfer', 'items' => [['Nasi Goreng Spesial', 6]]],
+            ['code' => 'TRX-20261104-0001', 'days_ago' => 6, 'payment' => 'cash', 'items' => [['Nasi Ayam Geprek', 3], ['Ayam Kecap', 2]]],
+            ['code' => 'TRX-20261105-0002', 'days_ago' => 5, 'payment' => 'transfer', 'items' => [['Ayam Bakar Madu', 2]]],
+            ['code' => 'TRX-20261106-0003', 'days_ago' => 4, 'payment' => 'qris', 'items' => [['Soto Ayam Kampung', 4], ['Nasi Goreng Spesial', 2]]],
+            ['code' => 'TRX-20261107-0004', 'days_ago' => 3, 'payment' => 'cash', 'items' => [['Rendang Ayam', 3]]],
+            ['code' => 'TRX-20261108-0005', 'days_ago' => 2, 'payment' => 'cash', 'items' => [['Ayam Kecap', 5], ['Nasi Ayam Geprek', 2]]],
+            ['code' => 'TRX-20261109-0006', 'days_ago' => 1, 'payment' => 'transfer', 'items' => [['Nasi Goreng Spesial', 6]]],
         ];
 
         foreach ($sales as $sale) {
@@ -47,11 +49,21 @@ class SalesAndExpenseSeeder extends Seeder
      */
     private function createMenuSale(string $code, int $daysAgo, string $payment, array $items): void
     {
-        if (DB::table('sales')->where('transaction_code', $code)->exists()) {
+        $completedAt = $this->now->copy()->subDays($daysAgo);
+
+        // Idempoten: jika sudah ada, cukup sinkronkan tanggalnya agar data
+        // lama tidak tetap berada di bulan sebelumnya.
+        $existingId = DB::table('sales')->where('transaction_code', $code)->value('id');
+        if ($existingId !== null) {
+            DB::table('sales')->where('id', $existingId)->update([
+                'completed_at' => $completedAt,
+                'stock_deducted_at' => $completedAt,
+                'updated_at' => $completedAt,
+            ]);
+
             return;
         }
 
-        $completedAt = $this->now->copy()->subDays($daysAgo);
         $total = 0;
 
         foreach ($items as [$menuName, $quantity]) {
@@ -110,11 +122,17 @@ class SalesAndExpenseSeeder extends Seeder
     {
         $code = 'TRX-MANUAL-0001';
 
-        if (DB::table('sales')->where('transaction_code', $code)->exists()) {
+        $completedAt = $this->now->copy()->subDays(1);
+
+        $existingId = DB::table('sales')->where('transaction_code', $code)->value('id');
+        if ($existingId !== null) {
+            DB::table('sales')->where('id', $existingId)->update([
+                'completed_at' => $completedAt,
+                'updated_at' => $completedAt,
+            ]);
+
             return;
         }
-
-        $completedAt = $this->now->copy()->subDays(8);
 
         $saleId = DB::table('sales')->insertGetId([
             'transaction_code' => $code,
@@ -139,11 +157,12 @@ class SalesAndExpenseSeeder extends Seeder
     {
         $code = 'TRX-20261110-0007';
 
+        $transactionAt = $this->now->copy()->subDays(1);
+
         if (DB::table('sales')->where('transaction_code', $code)->exists()) {
             return;
         }
 
-        $transactionAt = $this->now->copy()->subDays(7);
         $menu = DB::table('menus')->where('name', 'Nasi Ayam Geprek')->first();
 
         if ($menu === null) {
@@ -189,11 +208,11 @@ class SalesAndExpenseSeeder extends Seeder
     private function seedExpenses(): void
     {
         $expenses = [
-            ['Listrik/Air', 350000, 6, 'Tagihan listrik dan air bulan ini'],
-            ['Gas', 200000, 5, 'Isi ulang tabung gas'],
-            ['Gaji', 1500000, 4, 'Upah staf dapur'],
-            ['Transportasi', 120000, 3, 'Pengiriman bahan baku'],
-            ['Perawatan', 175000, 2, 'Servis alat dapur'],
+            ['Listrik/Air', 350000, 5, 'Tagihan listrik dan air bulan ini'],
+            ['Gas', 200000, 4, 'Isi ulang tabung gas'],
+            ['Gaji', 1500000, 3, 'Upah staf dapur'],
+            ['Transportasi', 120000, 2, 'Pengiriman bahan baku'],
+            ['Perawatan', 175000, 1, 'Servis alat dapur'],
         ];
 
         foreach ($expenses as [$categoryName, $amount, $daysAgo, $description]) {
@@ -203,16 +222,25 @@ class SalesAndExpenseSeeder extends Seeder
                 continue;
             }
 
-            if (DB::table('expenses')
+            $existingId = DB::table('expenses')
                 ->where('expense_category_id', $categoryId)
                 ->where('description', $description)
-                ->exists()) {
+                ->value('id');
+
+            $expenseDate = $this->now->copy()->subDays($daysAgo)->toDateString();
+
+            if ($existingId !== null) {
+                DB::table('expenses')->where('id', $existingId)->update([
+                    'expense_date' => $expenseDate,
+                    'updated_at' => $this->now,
+                ]);
+
                 continue;
             }
 
             DB::table('expenses')->insert([
                 'expense_category_id' => $categoryId,
-                'expense_date' => $this->now->copy()->subDays($daysAgo)->toDateString(),
+                'expense_date' => $expenseDate,
                 'amount' => $amount,
                 'description' => $description,
                 'created_by' => $this->adminId,
